@@ -66,8 +66,6 @@ spec:
         branchName: docs/baseline-${{ parameters.nome }}
         title: "docs: adicionar baseline arquitetural de ${{ parameters.nome }}"
         description: ${{ parameters.descricao }}
-        filesToDelete:
-          - docs/grau-zero.md
   output:
     links:
       - title: "${{ parameters.operacao === 'create' ? 'Abrir repositório' : 'Revisar pull request' }}"

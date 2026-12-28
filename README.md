@@ -2,7 +2,7 @@
 
 | Template | O que faz |
 |---|---|
-| Grau zero | Cria um repositório privado e registra o System no catálogo, ou abre PR para editar um repositório existente; o baseline contém várias páginas |
+| Grau zero | Cria um repositório privado e registra o System no catálogo, ou abre PR para editar um repositório existente |
 | Sistema (C4) | Abre PR com os níveis C4 em `docs/arquitetura/` |
 | ADR | Abre PR com um ADR em `docs/adr/` |
 | ARB | Abre PR com uma submissão em `docs/arb/` |
@@ -28,8 +28,8 @@ catalog:
 4. Para os diagramas Mermaid aparecerem, instale o addon `backstage-plugin-techdocs-addon-mermaid` no app.
 5. Ajuste o `owner` dos templates (`group:default/arquitetura`) para um grupo real.
 
-## Documentação de Grau zero
+## Repositório que já existe
 
-O baseline fica em `docs/grau-zero/`, dividido por assunto. O MkDocs inclui as páginas da pasta na navegação automaticamente; novos documentos podem ser acrescentados ali sem alterar `mkdocs.yml`. O template Ata segue o mesmo princípio, criando um arquivo por reunião em `docs/atas/`.
+O baseline do Grau zero permanece em um único documento, `docs/grau-zero.md`. Os demais templates continuam adicionando documentos em suas pastas, como uma ata por arquivo em `docs/atas/`.
 
-Ao criar um repositório novo, o template o deixa privado e registra o `System` no catálogo. Ao editar um repositório existente, ele abre um pull request com a estrutura e os documentos do Grau zero; revise e integre o PR para publicar as alterações.
+Ao criar um repositório novo, o template o deixa privado e registra o `System` no catálogo. Ao editar um repositório existente, ele abre um pull request com a documentação; revise e integre o PR para publicar as alterações.
