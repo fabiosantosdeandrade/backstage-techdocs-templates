@@ -15,7 +15,12 @@ spec:
         nome: { type: string, title: "Nome do sistema", pattern: '^[a-z0-9-]+$', description: 'minúsculas, números e hífens' }
         descricao: { type: string, title: "Descrição" }
         owner: { type: string, title: Time responsável, ui:field: OwnerPicker, ui:options: { catalogFilter: { kind: Group } } }
-        repoUrl: { type: string, title: Repositório, ui:field: RepoUrlPicker, ui:options: { allowedHosts: [github.com] } }
+        repoUrl:
+          type: string
+          title: Repositório GitHub existente
+          description: Selecione o owner pelo login do GitHub e o repositório existente; não informe a URL completa do owner.
+          ui:field: RepoUrlPicker
+          ui:options: { allowedHosts: [github.com] }
   steps:
     - id: fetch
       name: Gerar estrutura
@@ -24,19 +29,14 @@ spec:
         url: ./skeleton
         values: ${{ parameters }}
     - id: publish
-      name: Criar repositório
-      action: publish:github
+      name: Abrir pull request
+      action: publish:github:pull-request
       input:
         repoUrl: ${{ parameters.repoUrl }}
+        branchName: docs/baseline-${{ parameters.nome }}
+        title: "docs: adicionar baseline arquitetural de ${{ parameters.nome }}"
         description: ${{ parameters.descricao }}
-        defaultBranch: main
-    - id: register
-      name: Registrar no catálogo
-      action: catalog:register
-      input:
-        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
-        catalogInfoPath: /catalog-info.yaml
   output:
     links:
-      - title: Abrir no catálogo
-        entityRef: ${{ steps.register.output.entityRef }}
+      - title: Revisar pull request
+        url: ${{ steps.publish.output.remoteUrl }}
