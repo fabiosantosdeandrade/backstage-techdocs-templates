@@ -3,24 +3,34 @@ kind: Template
 metadata:
   name: grau-zero
   title: "Grau zero - Baseline arquitetural"
-  description: "Cria o repositório de documentação com a arquitetura inicial"
+  description: "Cria um repositório privado ou abre um PR com a arquitetura inicial"
   tags: [techdocs, arquitetura]
 spec:
   owner: group:default/arquitetura
   type: documentation
   parameters:
-    - title: Informações
-      required: [nome, descricao, owner, repoUrl]
+    - title: Repositório
+      required: [operacao, repoUrl]
+      properties:
+        operacao:
+          type: string
+          title: Operação
+          description: Crie um repositório privado novo ou abra um pull request em um existente.
+          enum: [create, edit]
+          enumNames: [Criar repositório privado, Editar repositório existente]
+          default: create
+        repoUrl:
+          type: string
+          title: Repositório GitHub
+          description: Para criar, informe o owner e o nome do novo repositório; para editar, selecione um repositório existente.
+          ui:field: RepoUrlPicker
+          ui:options: { allowedHosts: [github.com] }
+    - title: Informações do sistema
+      required: [nome, descricao, owner]
       properties:
         nome: { type: string, title: "Nome do sistema", pattern: '^[a-z0-9-]+$', description: 'minúsculas, números e hífens' }
         descricao: { type: string, title: "Descrição" }
         owner: { type: string, title: Time responsável, ui:field: OwnerPicker, ui:options: { catalogFilter: { kind: Group } } }
-        repoUrl:
-          type: string
-          title: Repositório GitHub existente
-          description: Selecione o owner pelo login do GitHub e o repositório existente; não informe a URL completa do owner.
-          ui:field: RepoUrlPicker
-          ui:options: { allowedHosts: [github.com] }
   steps:
     - id: fetch
       name: Gerar estrutura
@@ -28,15 +38,37 @@ spec:
       input:
         url: ./skeleton
         values: ${{ parameters }}
-    - id: publish
+
+    - id: createRepo
+      name: Criar repositório privado
+      if: ${{ parameters.operacao === 'create' }}
+      action: publish:github
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        description: ${{ parameters.descricao }}
+        defaultBranch: main
+        repoVisibility: private
+
+    - id: register
+      name: Registrar sistema no catálogo
+      if: ${{ parameters.operacao === 'create' }}
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.createRepo.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+    - id: openPullRequest
       name: Abrir pull request
+      if: ${{ parameters.operacao === 'edit' }}
       action: publish:github:pull-request
       input:
         repoUrl: ${{ parameters.repoUrl }}
         branchName: docs/baseline-${{ parameters.nome }}
         title: "docs: adicionar baseline arquitetural de ${{ parameters.nome }}"
         description: ${{ parameters.descricao }}
+        filesToDelete:
+          - docs/grau-zero.md
   output:
     links:
-      - title: Revisar pull request
-        url: ${{ steps.publish.output.remoteUrl }}
+      - title: "${{ parameters.operacao === 'create' ? 'Abrir repositório' : 'Revisar pull request' }}"
+        url: "${{ parameters.operacao === 'create' ? steps.createRepo.output.remoteUrl : steps.openPullRequest.output.remoteUrl }}"

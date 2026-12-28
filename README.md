@@ -2,13 +2,13 @@
 
 | Template | O que faz |
 |---|---|
-| Grau zero | Cria o repositório, o baseline e registra o System no catálogo |
+| Grau zero | Cria um repositório privado e registra o System no catálogo, ou abre PR para editar um repositório existente; o baseline contém várias páginas |
 | Sistema (C4) | Abre PR com os níveis C4 em `docs/arquitetura/` |
 | ADR | Abre PR com um ADR em `docs/adr/` |
 | ARB | Abre PR com uma submissão em `docs/arb/` |
 | Ata | Abre PR com uma ata em `docs/atas/` |
 
-Comece pelo **Grau zero**; os demais escrevem no repositório criado por ele.
+Comece pelo **Grau zero**; escolha criar um repositório novo ou abrir um PR para um repositório existente. Os demais templates escrevem no repositório selecionado.
 
 ## Instalação
 
@@ -28,8 +28,8 @@ catalog:
 4. Para os diagramas Mermaid aparecerem, instale o addon `backstage-plugin-techdocs-addon-mermaid` no app.
 5. Ajuste o `owner` dos templates (`group:default/arquitetura`) para um grupo real.
 
-## Repositório que já existe
+## Documentação de Grau zero
 
-Copie para ele `mkdocs.yml`, `docs/` e a anotação `backstage.io/techdocs-ref: dir:.` a partir de `templates/grau-zero/skeleton/`, substituindo as variáveis. Depois use os outros templates normalmente.
+O baseline fica em `docs/grau-zero/`, dividido por assunto. O MkDocs inclui as páginas da pasta na navegação automaticamente; novos documentos podem ser acrescentados ali sem alterar `mkdocs.yml`. O template Ata segue o mesmo princípio, criando um arquivo por reunião em `docs/atas/`.
 
-O menu do TechDocs é gerado pelas pastas, então não é preciso editar o `mkdocs.yml` a cada documento.
+Ao criar um repositório novo, o template o deixa privado e registra o `System` no catálogo. Ao editar um repositório existente, ele abre um pull request com a estrutura e os documentos do Grau zero; revise e integre o PR para publicar as alterações.
