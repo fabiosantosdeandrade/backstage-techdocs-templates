@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: techdocs-templates
+spec:
+  targets:
+    - ./templates/grau-zero/template.yaml
+    - ./templates/sistema/template.yaml
+    - ./templates/adr/template.yaml
+    - ./templates/arb/template.yaml
+    - ./templates/ata/template.yaml

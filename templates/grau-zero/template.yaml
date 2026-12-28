@@ -1,0 +1,42 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: grau-zero
+  title: "Grau zero - Baseline arquitetural"
+  description: "Cria o repositório de documentação com a arquitetura inicial"
+  tags: [techdocs, arquitetura]
+spec:
+  owner: group:default/arquitetura
+  type: documentation
+  parameters:
+    - title: Informações
+      required: [nome, descricao, owner, repoUrl]
+      properties:
+        nome: { type: string, title: "Nome do sistema", pattern: '^[a-z0-9-]+$', description: 'minúsculas, números e hífens' }
+        descricao: { type: string, title: "Descrição" }
+        owner: { type: string, title: Time responsável, ui:field: OwnerPicker, ui:options: { catalogFilter: { kind: Group } } }
+        repoUrl: { type: string, title: Repositório, ui:field: RepoUrlPicker, ui:options: { allowedHosts: [github.com] } }
+  steps:
+    - id: fetch
+      name: Gerar estrutura
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values: ${{ parameters }}
+    - id: publish
+      name: Criar repositório
+      action: publish:github
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        description: ${{ parameters.descricao }}
+        defaultBranch: main
+    - id: register
+      name: Registrar no catálogo
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+  output:
+    links:
+      - title: Abrir no catálogo
+        entityRef: ${{ steps.register.output.entityRef }}

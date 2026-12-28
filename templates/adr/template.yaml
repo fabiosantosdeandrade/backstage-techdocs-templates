@@ -1,0 +1,39 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: adr
+  title: "ADR - Decisão de arquitetura"
+  description: "Contexto, alternativas, decisão e consequências"
+  tags: [techdocs, arquitetura]
+spec:
+  owner: group:default/arquitetura
+  type: documentation
+  parameters:
+    - title: Informações
+      required: [repoUrl, numero, slug, titulo, data, decisores]
+      properties:
+        repoUrl: { type: string, title: Repositório, ui:field: RepoUrlPicker, ui:options: { allowedHosts: [github.com] } }
+        numero: { type: string, title: "Número", pattern: '^[0-9]{4}$', description: 'quatro dígitos, ex.: 0001' }
+        slug: { type: string, title: "Identificador", pattern: '^[a-z0-9-]+$', description: 'minúsculas, números e hífens' }
+        titulo: { type: string, title: "Título da decisão" }
+        data: { type: string, title: "Data", format: date }
+        decisores: { type: string, title: "Decisores" }
+  steps:
+    - id: fetch
+      name: Gerar documento
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values: ${{ parameters }}
+    - id: publish
+      name: Abrir pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        branchName: docs/adr-${{ parameters.numero }}-${{ parameters.slug }}
+        title: "docs: ADR-${{ parameters.numero }}"
+        description: Documento gerado pelo Backstage. Preencha os campos entre colchetes antes do merge.
+  output:
+    links:
+      - title: Ver pull request
+        url: ${{ steps.publish.output.remoteUrl }}

@@ -1,0 +1,38 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: arb
+  title: "ARB - Revisão de arquitetura"
+  description: "Submissão de desenho ao comitê antes da implementação"
+  tags: [techdocs, arquitetura]
+spec:
+  owner: group:default/arquitetura
+  type: documentation
+  parameters:
+    - title: Informações
+      required: [repoUrl, data, slug, titulo, solicitante]
+      properties:
+        repoUrl: { type: string, title: Repositório, ui:field: RepoUrlPicker, ui:options: { allowedHosts: [github.com] } }
+        data: { type: string, title: "Data da submissão", format: date }
+        slug: { type: string, title: "Identificador", pattern: '^[a-z0-9-]+$', description: 'minúsculas, números e hífens' }
+        titulo: { type: string, title: "Nome da proposta" }
+        solicitante: { type: string, title: "Solicitante" }
+  steps:
+    - id: fetch
+      name: Gerar documento
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values: ${{ parameters }}
+    - id: publish
+      name: Abrir pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        branchName: docs/arb-${{ parameters.data }}-${{ parameters.slug }}
+        title: "docs: submissão ARB ${{ parameters.slug }}"
+        description: Documento gerado pelo Backstage. Preencha os campos entre colchetes antes do merge.
+  output:
+    links:
+      - title: Ver pull request
+        url: ${{ steps.publish.output.remoteUrl }}

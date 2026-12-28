@@ -1,0 +1,4 @@
+site_name: ${{ values.nome | dump }}
+site_description: ${{ values.descricao | dump }}
+plugins:
+  - techdocs-core
